@@ -103,7 +103,7 @@ describe('SendDialog — שליחה', () => {
     expect(answersDoc.text).toContain('תשובתי');
     const formDoc = (await readZipFromBlob(downloaded[1].blob)).find((e) => e.name === 'word/document.xml')!;
     expect(formDoc.text).toContain('ישראל ישראלי');
-    expect(formDoc.text).not.toMatch(/\{\{[A-Z]+\}\}/);
+    expect(formDoc.text).not.toMatch(/\{\{[A-Z_]+\}\}/);
 
     await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
