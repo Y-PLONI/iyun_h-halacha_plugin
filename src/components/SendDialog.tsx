@@ -108,7 +108,7 @@ export function SendDialog({ week, exam, onClose }: Props) {
         `מאת ${name.trim() || 'ללא שם'}`,
         `קוד אישי: ${code.trim() || '—'}`,
         `פרשת ${week.parasha}`,
-        `גליון ${exam?.issueNumber ?? ''}`,
+        `גליון ${gematria}`,
       ].join(' | ');
 
       // מצרפים להנחיה רק קבצים שנשמרו/ירדו בפועל (לא כאלה שהמשתמש ביטל או שנכשלו)

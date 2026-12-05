@@ -110,7 +110,8 @@ describe('SendDialog — שליחה', () => {
     expect(subject).toContain('מאת ישראל ישראלי');
     expect(subject).toContain('קוד אישי: 777');
     expect(subject).toContain(`פרשת ${week().parasha}`);
-    expect(subject).toContain('גליון 240');
+    expect(subject).toContain('גליון ר"מ');
+    expect(subject).not.toContain('גליון 240');
     expect(to).toBe(settingsStore.get().settings.recipientEmail);
     expect(body).toContain('לצירוף:');
     expect(body).toContain('תשובות עיון ההלכה');
