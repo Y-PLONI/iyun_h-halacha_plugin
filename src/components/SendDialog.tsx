@@ -105,8 +105,8 @@ export function SendDialog({ week, exam, onClose }: Props) {
 
       // 3) פתיחת המייל
       const subject = [
-        name.trim() || 'ללא שם',
-        `קוד: ${code.trim() || '—'}`,
+        `מאת ${name.trim() || 'ללא שם'}`,
+        `קוד אישי: ${code.trim() || '—'}`,
         `פרשת ${week.parasha}`,
         `גליון ${exam?.issueNumber ?? ''}`,
       ].join(' | ');
