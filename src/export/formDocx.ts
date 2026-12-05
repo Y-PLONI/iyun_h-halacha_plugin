@@ -1,6 +1,7 @@
 // מילוי "טופס סימון תשובות" (docx): מחליף טוקנים ב-word/document.xml ומחזיר Blob.
 //
-// התבנית (answer-form.docx) מוטמעת כ-base64 (ראה docxBase64 ב-vite.config.ts).
+// שתי התבניות (answer-form.docx ו-answer-form-parsha.docx) מוטמעות כ-base64
+// (ראה docxBase64 ב-vite.config.ts). התבנית המורחבת כוללת את חלק ד׳ לעיון הפרשה.
 // בתבנית, ערכי הדוגמה הומרו מראש לטוקנים ({{NAME}} וכו') — ראה scripts/tokenize.
 // word/document.xml מאוחסן בתבנית ללא דחיסה (store), כך שבזמן ריצה אין צורך בפענוח
 // deflate: קוראים את הטקסט, מחליפים טוקנים, וכותבים מחדש. שאר חלקי ה-docx מועתקים
@@ -8,6 +9,7 @@
 
 import { escapeXml } from './ooxml';
 import templateB64 from './templates/answer-form.docx';
+import parshaTemplateB64 from './templates/answer-form-parsha.docx';
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const DOCUMENT_PART = 'word/document.xml';
@@ -169,7 +171,8 @@ function fillTokens(xml: string, v: FormFieldValues): string {
 
 /** ממלא את טופס סימון התשובות ומחזיר Blob של docx. */
 export function buildAnswerFormDocx(values: FormFieldValues): Blob {
-  const entries = readZip(base64ToBytes(templateB64));
+  const selectedTemplate = values.answeredParsha ? parshaTemplateB64 : templateB64;
+  const entries = readZip(base64ToBytes(selectedTemplate));
   const doc = entries.find((e) => e.name === DOCUMENT_PART);
   if (!doc) throw new Error(`${DOCUMENT_PART} לא נמצא בתבנית`);
   if (doc.method !== 0) {
