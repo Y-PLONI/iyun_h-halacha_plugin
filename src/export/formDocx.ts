@@ -164,7 +164,7 @@ function fillTokens(xml: string, v: FormFieldValues): string {
     PILPULA: v.pilpula ? '☒ כן      ☐ לא.' : '☐ כן      ☒ לא.',
     ANSWER_TYPES: v.answeredParsha ? 'עיון הפרשה ועיון ההלכה' : 'עיון ההלכה בלבד',
   };
-  return xml.replace(/\{\{([A-Z]+)\}\}/g, (full, key: string) =>
+  return xml.replace(/\{\{([A-Z_]+)\}\}/g, (full, key: string) =>
     key in map ? escapeXml(map[key]) : full,
   );
 }

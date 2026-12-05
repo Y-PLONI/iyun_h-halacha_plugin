@@ -73,7 +73,7 @@ describe('toGematria', () => {
 describe('buildAnswerFormDocx', () => {
   it('ממלא את כל הטוקנים בתבנית', async () => {
     const xml = await documentXml(buildAnswerFormDocx(values()));
-    expect(xml).not.toMatch(/\{\{[A-Z]+\}\}/);
+    expect(xml).not.toMatch(/\{\{[A-Z_]+\}\}/);
     expect(xml).toContain('ישראל ישראלי');
     expect(xml).toContain('12345');
     expect(xml).toContain('כולל אברכים');
@@ -124,7 +124,7 @@ describe('buildAnswerFormDocx', () => {
         answeredParsha: false,
       }),
     );
-    expect(xml).not.toMatch(/\{\{[A-Z]+\}\}/);
+    expect(xml).not.toMatch(/\{\{[A-Z_]+\}\}/);
   });
 
   it('מקודד תווי XML בערכי המשתמש', async () => {
