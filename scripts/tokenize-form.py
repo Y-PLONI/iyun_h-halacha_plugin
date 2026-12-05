@@ -3,7 +3,7 @@
 #
 # הסקריפט מזהה את שדות הנתונים בטבלאות לפי תוויות העמודות, מחליף את ערכי הדוגמה
 # בטוקנים ({{NAME}}, {{CODE}}, {{KOLLEL}}, {{ISSUE}}, {{PARSHIOT}}, {{PAYMENT}},
-# {{WEEKS}}, {{ANSWERED}}, {{PILPULA}}), ושומר תבנית שבה word/document.xml מאוחסן
+# {{WEEKS}}, {{ANSWERED}}, {{PILPULA}}, {{ANSWER_TYPES}}), ושומר תבנית שבה word/document.xml מאוחסן
 # ללא דחיסה (store) — כך שבזמן ריצה אפשר להחליף טוקנים בלי לפענח deflate.
 #
 # שימוש:
@@ -23,7 +23,7 @@ def w(tag): return f"{{{W}}}{tag}"
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_DST = os.path.join(REPO, "src/export/templates/answer-form.docx")
 
-EXPECTED = {"NAME", "CODE", "KOLLEL", "ISSUE", "PARSHIOT", "PAYMENT", "WEEKS", "ANSWERED", "PILPULA"}
+EXPECTED = {"NAME", "CODE", "KOLLEL", "ISSUE", "PARSHIOT", "PAYMENT", "WEEKS", "ANSWERED", "PILPULA", "ANSWER_TYPES"}
 
 def label_to_token(text):
     t = text.strip()
@@ -91,6 +91,19 @@ def main():
                 if set_cell_token(dcells[col], token):
                     found.add(token)
                     print(f"  {{{{{token}}}}}  <-  {old!r}")
+
+    for p in root.iter(w("p")):
+        texts = list(p.iter(w("t")))
+        original = "".join(t.text or "" for t in texts)
+        if "עיון ההלכה בלבד" not in original:
+            continue
+        if not texts:
+            continue
+        texts[0].text = original.replace("עיון ההלכה בלבד", "{{ANSWER_TYPES}}")
+        for t in texts[1:]:
+            t.text = ""
+        found.add("ANSWER_TYPES")
+        print("  {{ANSWER_TYPES}}  <-  'עיון ההלכה בלבד'")
 
     missing = EXPECTED - found
     if missing:

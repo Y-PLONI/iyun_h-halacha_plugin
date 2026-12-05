@@ -109,16 +109,12 @@ describe('SendDialog — שליחה', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
-  it('נושא המייל כולל שם, קוד, פרשה וגליון', async () => {
+  it('נושא המייל מציג גליון עברי, סוג תשובות, שם וקוד אישי', async () => {
     renderDialog();
     fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
     await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
     const { subject, to, body } = host.callsTo('feedback.sendEmail')[0].payload as Record<string, string>;
-    expect(subject).toContain('מאת ישראל ישראלי');
-    expect(subject).toContain('קוד אישי: 777');
-    expect(subject).toContain(`פרשת ${week().parasha}`);
-    expect(subject).toContain('גליון ר"מ');
-    expect(subject).not.toContain('גליון 240');
+    expect(subject).toBe('תשובות לגליון ר"מ, עיון ההלכה בלבד, מאת ישראל ישראלי, קוד אישי: 777');
     expect(to).toBe(settingsStore.get().settings.recipientEmail);
     expect(body).toContain('לצירוף:');
     expect(body).toContain('תשובות עיון ההלכה');
@@ -138,11 +134,23 @@ describe('SendDialog — שליחה', () => {
 
   it('מסמן פלפולא בטופס לפי התיבה', async () => {
     renderDialog();
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'נענו גם תשובות לפלפולא' }));
     fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
     await waitFor(() => expect(downloaded).toHaveLength(2));
     const formDoc = (await readZipFromBlob(downloaded[1].blob)).find((e) => e.name === 'word/document.xml')!;
     expect(formDoc.text).toContain('☒ כן');
+  });
+
+  it('מציין עיון הפרשה בנושא המייל ובטופס לפי התיבה', async () => {
+    renderDialog();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'נענו גם תשובות לעיון הפרשה' }));
+    fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
+    await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
+    const subject = String(host.callsTo('feedback.sendEmail')[0].payload.subject);
+    expect(subject).toContain('עיון הפרשה ועיון ההלכה');
+    await waitFor(() => expect(downloaded).toHaveLength(2));
+    const formDoc = (await readZipFromBlob(downloaded[1].blob)).find((e) => e.name === 'word/document.xml')!;
+    expect(formDoc.text).toContain('עיון הפרשה ועיון ההלכה');
   });
 
   it('מעביר צורת תשלום ומספר שבועות לטופס', async () => {
