@@ -78,6 +78,7 @@ export function SendDialog({ week, exam, onClose }: Props) {
             dateLabel: todayLabel,
           },
           exam?.issueNumber ?? 0,
+          true,
         );
       } catch (e) {
         toast('שגיאה בייצוא קובץ התשובות: ' + (e instanceof Error ? e.message : ''));
@@ -102,6 +103,7 @@ export function SendDialog({ week, exam, onClose }: Props) {
           blob,
           `טופס סימון תשובות - גליון ${exam?.issueNumber ?? ''}.docx`,
           'שמירת טופס סימון התשובות',
+          true,
         );
       } catch (e) {
         toast('שגיאה בהפקת טופס הסימון: ' + (e instanceof Error ? e.message : ''));
@@ -139,11 +141,20 @@ export function SendDialog({ week, exam, onClose }: Props) {
         name.trim() ? `בברכה,\n${name.trim()}` : 'בברכה,',
       ].join('\n');
 
-      await sendMail({ to: settings.recipientEmail, subject, body });
+      let mailOpened = false;
+      let mailError = '';
+      try {
+        await sendMail({ to: settings.recipientEmail, subject, body });
+        mailOpened = true;
+      } catch (e) {
+        mailError = e instanceof Error ? e.message : 'שגיאה לא ידועה';
+      }
 
       const outcomes = [answersOutcome, formOutcome].filter((o): o is SaveOutcome => !!o);
       const kept2 = outcomes.filter((o) => o.status !== 'cancelled');
-      if (kept2.length === 0) {
+      if (!mailOpened) {
+        toast(`לא נפתח חלון מייל: ${mailError}`);
+      } else if (kept2.length === 0) {
         toast(outcomes.length ? 'הקבצים לא נשמרו — נפתח חלון מייל ללא קבצים לצירוף.' : 'נפתח חלון מייל.');
       } else if (kept2.every((o) => o.status === 'saved')) {
         toast(`${kept2.length} קבצים נשמרו — צרף אותם למייל שנפתח.`);

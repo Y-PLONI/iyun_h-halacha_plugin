@@ -25,20 +25,19 @@ describe('sendMail', () => {
     expect(loc.href).toBe('');
   });
 
-  it('נופל ל-mailto כשה-host מחזיר false', async () => {
+  it('לא נופל בשקט ל-mailto כשה-host מחזיר false', async () => {
     installFakeHost({ 'feedback.sendEmail': false });
     const loc = captureLocation();
-    await expect(sendMail(input)).resolves.toBe(true);
-    expect(loc.href).toContain('mailto:');
-    expect(loc.href).toContain(encodeURIComponent('נושא'));
+    await expect(sendMail(input)).rejects.toThrow('לא אישרה את שליחת המייל');
+    expect(loc.href).toBe('');
   });
 
-  it('נופל ל-mailto כשהקריאה נכשלת', async () => {
+  it('מציג כשל host במקום להפנות את ה-WebView ל-mailto', async () => {
     const host = installFakeHost();
     host.fail('feedback.sendEmail', 'error.permission_denied');
     const loc = captureLocation();
-    await sendMail(input);
-    expect(loc.href).toContain('mailto:a%40b.co.il');
+    await expect(sendMail(input)).rejects.toThrow('error.permission_denied');
+    expect(loc.href).toBe('');
   });
 
   it('נופל ל-mailto ללא host', async () => {
@@ -57,12 +56,12 @@ describe('sendMail', () => {
     expect(loc.href).not.toContain('\n');
   });
 
-  it('חריגה מה-bridge אינה מפילה את השליחה', async () => {
+  it('חריגה מה-bridge מוצגת ככשל ואינה מפנה את ה-WebView ל-mailto', async () => {
     const host = installFakeHost();
     host.throws('feedback.sendEmail', new Error('crash'));
     const loc = captureLocation();
-    await expect(sendMail(input)).resolves.toBe(true);
-    expect(loc.href).toContain('mailto:');
+    await expect(sendMail(input)).rejects.toThrow('crash');
+    expect(loc.href).toBe('');
     expect(vi.mocked(window.Otzaria.call)).toHaveBeenCalled();
   });
 });
