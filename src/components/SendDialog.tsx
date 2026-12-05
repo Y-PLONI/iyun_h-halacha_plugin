@@ -50,6 +50,7 @@ export function SendDialog({ week, exam, onClose }: Props) {
   const [kollel, setKollel] = useState(settings.kollel);
   const [payment, setPayment] = useState('');
   const [pilpula, setPilpula] = useState(false);
+  const [answeredParsha, setAnsweredParsha] = useState(false);
   const [weeks, setWeeks] = useState(String(completedWeeks || ''));
   const [allWeeksAnswered, setAllWeeksAnswered] = useState(false);
   const weeksValue = allWeeksAnswered ? String(issueWeeks.length) : weeks;
@@ -94,6 +95,7 @@ export function SendDialog({ week, exam, onClose }: Props) {
           weeks: weeksValue.trim() || String(completedWeeks),
           payment: payment.trim(),
           pilpula,
+          answeredParsha,
         };
         const blob = buildAnswerFormDocx(values);
         formOutcome = await saveBlobAs(
@@ -107,11 +109,11 @@ export function SendDialog({ week, exam, onClose }: Props) {
 
       // 3) פתיחת המייל
       const subject = [
+        `תשובות לגליון ${gematria}`,
+        answeredParsha ? 'עיון הפרשה ועיון ההלכה' : 'עיון ההלכה בלבד',
         `מאת ${name.trim() || 'ללא שם'}`,
         `קוד אישי: ${code.trim() || '—'}`,
-        `פרשת ${week.parasha}`,
-        `גליון ${gematria}`,
-      ].join(' | ');
+      ].join(', ');
 
       // מצרפים להנחיה רק קבצים שנשמרו/ירדו בפועל (לא כאלה שהמשתמש ביטל או שנכשלו)
       const kept = (o: SaveOutcome | null) => (o && o.status !== 'cancelled' ? o : null);
@@ -218,6 +220,17 @@ export function SendDialog({ week, exam, onClose }: Props) {
           <input type="checkbox" checked={pilpula} onChange={(e) => setPilpula(e.target.checked)} />
           <span>נענו גם תשובות לפלפולא</span>
         </label>
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={answeredParsha}
+            onChange={(e) => setAnsweredParsha(e.target.checked)}
+          />
+          <span>נענו גם תשובות לעיון הפרשה</span>
+        </label>
+        <p className="hint">
+          אם נענו תשובות לעיון הפרשה, יש למלא את פרטיהן בקובץ הוורד ולצרף למייל את קובץ התשובות שכתבת.
+        </p>
 
         <p className="hint">
           גליון {exam?.issueNumber ?? ''} ({gematria}) · {parshiotCount} פרשיות · פרשת {week.parasha}

@@ -12,6 +12,7 @@ const values = (over: Partial<FormFieldValues> = {}): FormFieldValues => ({
   weeks: 3,
   payment: 'נדרים פלוס',
   pilpula: false,
+  answeredParsha: false,
   ...over,
 });
 
@@ -85,6 +86,13 @@ describe('buildAnswerFormDocx', () => {
     expect(await documentXml(buildAnswerFormDocx(values({ pilpula: false })))).toContain('☐ כן');
   });
 
+  it('מציג את תחומי התשובות לפי הבחירה', async () => {
+    expect(await documentXml(buildAnswerFormDocx(values()))).toContain('עיון ההלכה בלבד');
+    expect(await documentXml(buildAnswerFormDocx(values({ answeredParsha: true })))).toContain(
+      'עיון הפרשה ועיון ההלכה',
+    );
+  });
+
   it('מסמן תמיד "נענו תשובות"', async () => {
     expect(await documentXml(buildAnswerFormDocx(values()))).toContain('☒');
   });
@@ -106,6 +114,7 @@ describe('buildAnswerFormDocx', () => {
         weeks: '',
         payment: '',
         pilpula: false,
+        answeredParsha: false,
       }),
     );
     expect(xml).not.toMatch(/\{\{[A-Z]+\}\}/);

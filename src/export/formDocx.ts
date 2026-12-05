@@ -26,6 +26,8 @@ export interface FormFieldValues {
   payment: string;
   /** האם נענו תשובות לפלפולא */
   pilpula: boolean;
+  /** האם נענו תשובות גם לעיון הפרשה */
+  answeredParsha: boolean;
 }
 
 // ── CRC32 ──
@@ -158,6 +160,7 @@ function fillTokens(xml: string, v: FormFieldValues): string {
     PAYMENT: v.payment || '',
     ANSWERED: '☒', // ☒
     PILPULA: v.pilpula ? '☒ כן      ☐ לא.' : '☐ כן      ☒ לא.',
+    ANSWER_TYPES: v.answeredParsha ? 'עיון הפרשה ועיון ההלכה' : 'עיון ההלכה בלבד',
   };
   return xml.replace(/\{\{([A-Z]+)\}\}/g, (full, key: string) =>
     key in map ? escapeXml(map[key]) : full,
