@@ -107,8 +107,8 @@ describe('SendDialog — שליחה', () => {
     fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
     await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
     const { subject, to, body } = host.callsTo('feedback.sendEmail')[0].payload as Record<string, string>;
-    expect(subject).toContain('ישראל ישראלי');
-    expect(subject).toContain('קוד: 777');
+    expect(subject).toContain('מאת ישראל ישראלי');
+    expect(subject).toContain('קוד אישי: 777');
     expect(subject).toContain(`פרשת ${week().parasha}`);
     expect(subject).toContain('גליון 240');
     expect(to).toBe(settingsStore.get().settings.recipientEmail);
