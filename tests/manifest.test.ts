@@ -32,6 +32,7 @@ const METHOD_PERMISSIONS: Record<string, string> = {
   'ui.showMessage': 'ui.feedback',
   'ui.showError': 'ui.feedback',
   'ui.showSuccess': 'ui.feedback',
+  'ui.showConfirm': 'ui.feedback',
   'feedback.sendEmail': 'feedback.send_email',
   'fs.beginBinaryWrite': 'fs.user_files.write',
   'fs.commitUserFileWrite': 'fs.user_files.write',

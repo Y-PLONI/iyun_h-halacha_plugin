@@ -9,22 +9,20 @@ export interface MailInput {
 }
 
 /**
- * פותח מייל לשליחה. מנסה feedback.sendEmail; אם נכשל או שאין host —
- * נופל ל-mailto. mailto אינו מצרף קבצים, ולכן יש להציג הנחיה למשתמש.
+ * שולח דרך ה-host של אוצריא. בתוך WebView לא נופלים ל-mailto במקרה כשל:
+ * הוא עלול רק להעביר את הדפדפן למיקוד בלי לפתוח הודעה, והשגיאה תוצג למשתמש.
+ * מחוץ לאוצריא משתמשים ב-mailto (ללא צירוף קבצים אוטומטי).
  */
 export async function sendMail(input: MailInput): Promise<boolean> {
   if (hasOtzaria()) {
-    try {
-      const ok = await callOtzaria<boolean>('feedback.sendEmail', {
-        to: input.to,
-        subject: input.subject,
-        body: input.body,
-        includeSystemInfo: false,
-      });
-      if (ok) return true;
-    } catch {
-      // ממשיכים ל-fallback
-    }
+    const ok = await callOtzaria<boolean>('feedback.sendEmail', {
+      to: input.to,
+      subject: input.subject,
+      body: input.body,
+      includeSystemInfo: false,
+    });
+    if (!ok) throw new Error('אוצריא לא אישרה את שליחת המייל. בדוק את הרשאת שליחת המייל של התוסף.');
+    return true;
   }
   const href = `mailto:${encodeURIComponent(input.to)}?subject=${encodeURIComponent(
     input.subject,
