@@ -93,6 +93,13 @@ describe('buildAnswerFormDocx', () => {
     );
   });
 
+  it('כולל את חלק ד׳ רק כשנבחרו תשובות לעיון הפרשה', async () => {
+    const standard = await documentXml(buildAnswerFormDocx(values()));
+    const parsha = await documentXml(buildAnswerFormDocx(values({ answeredParsha: true })));
+    expect(standard).not.toContain('ד. עיון הפרשה');
+    expect(parsha).toContain('ד. עיון הפרשה');
+  });
+
   it('מסמן תמיד "נענו תשובות"', async () => {
     expect(await documentXml(buildAnswerFormDocx(values()))).toContain('☒');
   });
