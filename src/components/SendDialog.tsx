@@ -51,6 +51,8 @@ export function SendDialog({ week, exam, onClose }: Props) {
   const [payment, setPayment] = useState('');
   const [pilpula, setPilpula] = useState(false);
   const [weeks, setWeeks] = useState(String(completedWeeks || ''));
+  const [allWeeksAnswered, setAllWeeksAnswered] = useState(false);
+  const weeksValue = allWeeksAnswered ? String(issueWeeks.length) : weeks;
   const [sending, setSending] = useState(false);
   // לא סוגרים באמצע שליחה (דיאלוגי השמירה פתוחים)
   useEscape(onClose, !sending);
@@ -89,7 +91,7 @@ export function SendDialog({ week, exam, onClose }: Props) {
           kollel: kollel.trim(),
           issue: gematria,
           parshiot: parshiotCount,
-          weeks: weeks.trim() || String(completedWeeks),
+          weeks: weeksValue.trim() || String(completedWeeks),
           payment: payment.trim(),
           pilpula,
         };
@@ -199,10 +201,19 @@ export function SendDialog({ week, exam, onClose }: Props) {
             className="input"
             type="number"
             min={0}
-            value={weeks}
+            value={weeksValue}
+            disabled={allWeeksAnswered}
             onChange={(e) => setWeeks(e.target.value)}
           />
         </div>
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={allWeeksAnswered}
+            onChange={(e) => setAllWeeksAnswered(e.target.checked)}
+          />
+          <span>נענו תשובות בכל השבועות</span>
+        </label>
         <label className="check-row">
           <input type="checkbox" checked={pilpula} onChange={(e) => setPilpula(e.target.checked)} />
           <span>נענו גם תשובות לפלפולא</span>

@@ -72,6 +72,13 @@ describe('SendDialog — מילוי אוטומטי', () => {
     expect(screen.getByRole('spinbutton')).toHaveValue(null);
   });
 
+  it('בחירה בנענו תשובות בכל השבועות ממלאת את מספר השבועות בגליון', () => {
+    renderDialog();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'נענו תשובות בכל השבועות' }));
+    expect(screen.getByRole('spinbutton')).toHaveValue(exam()!.weeksInIssue);
+    expect(screen.getByRole('spinbutton')).toBeDisabled();
+  });
+
   it('ללא גליון — שדות הגליון ריקים ואינו קורס', () => {
     render(<SendDialog week={week()} exam={null} onClose={vi.fn()} />);
     expect(screen.getByText(/פרשת/)).toBeInTheDocument();
