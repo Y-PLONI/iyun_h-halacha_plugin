@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "dataVersion": "2026.10.31",
-  "updatedAt": "2026-10-31T00:00:00+03:00",
-  "defaultIssueId": "issue-0244",
+  "dataVersion": "2026.12.06",
+  "updatedAt": "2026-12-06T00:00:00+03:00",
+  "defaultIssueId": "issue-0245",
   "periods": [
     {
       "periodId": "iyar-sivan-5786",
@@ -1362,6 +1362,225 @@
               "bookId": "שער הציון",
               "startRef": "סימן תרכה",
               "endRef": "סימן תרכו"
+            }
+          },
+          "questionIds": [],
+          "requiredAnswersCount": 0,
+          "totalQuestionsCount": 0,
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "periodId": "tevet-5787",
+      "title": "טבת תשפ\"ז",
+      "hebrewMonthRange": "טבת תשפ\"ז",
+      "gregorianRange": {
+        "start": "2026-12-06",
+        "end": "2027-01-09"
+      },
+      "issueIds": [
+        "issue-0245"
+      ],
+      "weeks": [
+        {
+          "weekId": "issue-0245-w1",
+          "issueId": "issue-0245",
+          "weekNumber": 1,
+          "weeksInIssue": 5,
+          "parasha": "מקץ",
+          "title": "חנוכה - דיני הישן בסוכה - דיני סוכה שתחת סוכה - ממה צריך להיות הסכך",
+          "topicTitle": "ישן תחת המיטה, פרס סדין או שעיטרה בשאר מינים שאין מסככין בהם, סוכה תחת סוכה, אין גג התחתונה יכול לקבל כרים וכסתות, אין התחתונה מסוככת כהלכתה",
+          "hebrewDateRange": "כו כסלו - ב טבת",
+          "gregorianDateRange": {
+            "start": "2026-12-06",
+            "end": "2026-12-12"
+          },
+          "sourceRangeTitle": "מסימן תרכז סעיף א עד סימן תרכט סעיף ו 'עושין אותה לסיכוך'",
+          "sourceRefs": {
+            "shulchanAruch": {
+              "bookId": "שולחן ערוך, אורח חיים",
+              "startRef": "סימן תרכז",
+              "endRef": "סימן תרכט"
+            },
+            "mishnaBerurah": {
+              "bookId": "משנה ברורה",
+              "startRef": "סימן תרכז",
+              "endRef": "סימן תרכט"
+            },
+            "biurHalacha": {
+              "bookId": "ביאור הלכה",
+              "startRef": "סימן תרכז",
+              "endRef": "סימן תרכט"
+            },
+            "shaarHatziyun": {
+              "bookId": "שער הציון",
+              "startRef": "סימן תרכז",
+              "endRef": "סימן תרכט"
+            }
+          },
+          "questionIds": [],
+          "requiredAnswersCount": 0,
+          "totalQuestionsCount": 0,
+          "status": "active"
+        },
+        {
+          "weekId": "issue-0245-w2",
+          "issueId": "issue-0245",
+          "weekNumber": 2,
+          "weeksInIssue": 5,
+          "parasha": "ויגש",
+          "title": "ממה צריך להיות הסכך",
+          "topicTitle": "סיכוך במחצלות, סולמות, מעמיד ומעמיד דמעמיד, מיני אוכלים לסיכוך, סיכך בירקות שממהרין ליבש",
+          "hebrewDateRange": "ג-ט טבת",
+          "gregorianDateRange": {
+            "start": "2026-12-13",
+            "end": "2026-12-19"
+          },
+          "sourceRangeTitle": "מסימן תרכט סעיף ו 'ואם היא גדולה' עד סוף סימן תרכט",
+          "sourceRefs": {
+            "shulchanAruch": {
+              "bookId": "שולחן ערוך, אורח חיים",
+              "startRef": "סימן תרכט",
+              "endRef": "סימן תרכט"
+            },
+            "mishnaBerurah": {
+              "bookId": "משנה ברורה",
+              "startRef": "סימן תרכט",
+              "endRef": "סימן תרכט"
+            },
+            "biurHalacha": {
+              "bookId": "ביאור הלכה",
+              "startRef": "סימן תרכט",
+              "endRef": "סימן תרכט"
+            },
+            "shaarHatziyun": {
+              "bookId": "שער הציון",
+              "startRef": "סימן תרכט",
+              "endRef": "סימן תרכט"
+            }
+          },
+          "questionIds": [],
+          "requiredAnswersCount": 0,
+          "totalQuestionsCount": 0,
+          "status": "active"
+        },
+        {
+          "weekId": "issue-0245-w3",
+          "issueId": "issue-0245",
+          "weekNumber": 3,
+          "weeksInIssue": 5,
+          "parasha": "ויחי",
+          "title": "דיני דפנות הסוכה",
+          "topicTitle": "דפנות הסוכה בפסולי הסכך, הכשר דפנות, דפנות הסוכה לשיעור הכותל, צורת הפתח, העושה סוכתו שתי דפנות זו כנגד זו",
+          "hebrewDateRange": "י-טז טבת",
+          "gregorianDateRange": {
+            "start": "2026-12-20",
+            "end": "2026-12-26"
+          },
+          "sourceRangeTitle": "מסימן תרל סעיף א עד סימן תרל סעיף ז",
+          "sourceRefs": {
+            "shulchanAruch": {
+              "bookId": "שולחן ערוך, אורח חיים",
+              "startRef": "סימן תרל",
+              "endRef": "סימן תרל"
+            },
+            "mishnaBerurah": {
+              "bookId": "משנה ברורה",
+              "startRef": "סימן תרל",
+              "endRef": "סימן תרל"
+            },
+            "biurHalacha": {
+              "bookId": "ביאור הלכה",
+              "startRef": "סימן תרל",
+              "endRef": "סימן תרל"
+            },
+            "shaarHatziyun": {
+              "bookId": "שער הציון",
+              "startRef": "סימן תרל",
+              "endRef": "סימן תרל"
+            }
+          },
+          "questionIds": [],
+          "requiredAnswersCount": 0,
+          "totalQuestionsCount": 0,
+          "status": "active"
+        },
+        {
+          "weekId": "issue-0245-w4",
+          "issueId": "issue-0245",
+          "weekNumber": 4,
+          "weeksInIssue": 5,
+          "parasha": "שמות",
+          "title": "דיני דפנות הסוכה - סוכה שחמתה מרובה מצלתה ויתר דיני הסכך",
+          "topicTitle": "פי תקרה יורד וסותם, סוכה בזוית של שני כתלים, דפנות סמוך לארץ, חוזק המחיצות, מחיצה מבעלי חיים",
+          "hebrewDateRange": "יז-כג טבת",
+          "gregorianDateRange": {
+            "start": "2026-12-27",
+            "end": "2027-01-02"
+          },
+          "sourceRangeTitle": "מסימן תרל סעיף ח עד סימן תרלא סעיף ט",
+          "sourceRefs": {
+            "shulchanAruch": {
+              "bookId": "שולחן ערוך, אורח חיים",
+              "startRef": "סימן תרל",
+              "endRef": "סימן תרלא"
+            },
+            "mishnaBerurah": {
+              "bookId": "משנה ברורה",
+              "startRef": "סימן תרל",
+              "endRef": "סימן תרלא"
+            },
+            "biurHalacha": {
+              "bookId": "ביאור הלכה",
+              "startRef": "סימן תרל",
+              "endRef": "סימן תרלא"
+            },
+            "shaarHatziyun": {
+              "bookId": "שער הציון",
+              "startRef": "סימן תרל",
+              "endRef": "סימן תרלא"
+            }
+          },
+          "questionIds": [],
+          "requiredAnswersCount": 0,
+          "totalQuestionsCount": 0,
+          "status": "active"
+        },
+        {
+          "weekId": "issue-0245-w5",
+          "issueId": "issue-0245",
+          "weekNumber": 5,
+          "weeksInIssue": 5,
+          "parasha": "וארא",
+          "title": "סוכה שחמתה מרובה מצלתה ויתר דיני הסכך - דברים הפוסלים בסכך",
+          "topicTitle": "סכך פסול באמצע סוכה, דופן עקומה, סכך פסול מן הצד, אויר, צירוף סכך פסול ואויר",
+          "hebrewDateRange": "כד טבת - א שבט",
+          "gregorianDateRange": {
+            "start": "2027-01-03",
+            "end": "2027-01-09"
+          },
+          "sourceRangeTitle": "מסימן תרלא סעיף י עד סימן תרלג סעיף ד",
+          "sourceRefs": {
+            "shulchanAruch": {
+              "bookId": "שולחן ערוך, אורח חיים",
+              "startRef": "סימן תרלא",
+              "endRef": "סימן תרלג"
+            },
+            "mishnaBerurah": {
+              "bookId": "משנה ברורה",
+              "startRef": "סימן תרלא",
+              "endRef": "סימן תרלג"
+            },
+            "biurHalacha": {
+              "bookId": "ביאור הלכה",
+              "startRef": "סימן תרלא",
+              "endRef": "סימן תרלג"
+            },
+            "shaarHatziyun": {
+              "bookId": "שער הציון",
+              "startRef": "סימן תרלא",
+              "endRef": "סימן תרלג"
             }
           },
           "questionIds": [],

@@ -1,8 +1,35 @@
 {
   "schemaVersion": 1,
-  "dataVersion": "2026.10.31",
-  "updatedAt": "2026-10-31T00:00:00+03:00",
+  "dataVersion": "2026.12.06",
+  "updatedAt": "2026-12-06T00:00:00+03:00",
   "exams": [
+    {
+      "issueId": "issue-0245",
+      "issueNumber": 245,
+      "title": "עיון ההלכה - גליון רמ\"ה",
+      "hebrewMonth": "טבת תשפ\"ז",
+      "weeksInIssue": 5,
+      "parshiot": [
+        "מקץ",
+        "ויגש",
+        "ויחי",
+        "שמות",
+        "וארא"
+      ],
+      "version": "1.0.0",
+      "updatedAt": "2026-12-06T00:00:00+03:00",
+      "files": {
+        "questionsJson": null,
+        "pdf": null,
+        "docx": null
+      },
+      "sha256": {
+        "questionsJson": "",
+        "pdf": ""
+      },
+      "licenseStatus": "private",
+      "notes": "נבנה מתוך גליון רמ\"ה - טבת תשפ\"ז. שאלות מוצגות ישירות ממסמך ה-Word."
+    },
     {
       "issueId": "issue-0244",
       "issueNumber": 244,
