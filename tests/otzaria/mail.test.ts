@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { gmailComposeUrl, sendMail } from '../../src/otzaria/mail';
+import { describeMailError, gmailComposeUrl, resolveMailClient, sendMail } from '../../src/otzaria/mail';
 import { installFakeHost } from '../helpers/host';
 
 /** window.location.href אינו ניתן לכתיבה ב-jsdom — מחליפים את האובייקט. */
@@ -105,5 +105,65 @@ describe('sendMail — Gmail (ברירת המחדל)', () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     await expect(sendMail(input)).resolves.toBe(true);
     expect(open).toHaveBeenCalledWith(expect.stringContaining('https://mail.google.com/mail/?view=cm'), '_blank', 'noopener');
+  });
+});
+
+describe('resolveMailClient', () => {
+  it('בחירה שמורה גוברת על כתובת המייל', () => {
+    expect(resolveMailClient({ mailClient: 'system', senderEmail: 'a@gmail.com' })).toBe('system');
+    expect(resolveMailClient({ mailClient: 'gmail', senderEmail: 'a@walla.co.il' })).toBe('gmail');
+  });
+
+  it('ללא בחירה: כתובת Gmail פותחת ב-Gmail', () => {
+    expect(resolveMailClient({ senderEmail: 'a@gmail.com' })).toBe('gmail');
+    expect(resolveMailClient({ senderEmail: ' A@GoogleMail.COM ' })).toBe('gmail');
+  });
+
+  it('ללא בחירה: כתובת אחרת פותחת בתוכנת המייל, כמו לפני השינוי', () => {
+    expect(resolveMailClient({ senderEmail: 'a@walla.co.il' })).toBe('system');
+    expect(resolveMailClient({ senderEmail: 'a@outlook.com' })).toBe('system');
+  });
+
+  it('ללא בחירה וללא כתובת (או כתובת חלקית): Gmail', () => {
+    expect(resolveMailClient({})).toBe('gmail');
+    expect(resolveMailClient({ senderEmail: '' })).toBe('gmail');
+    expect(resolveMailClient({ senderEmail: 'abc' })).toBe('gmail');
+  });
+
+  it('ערך שמור לא מוכר מטופל כאילו לא נבחר', () => {
+    expect(resolveMailClient({ mailClient: 'x' as never, senderEmail: 'a@walla.co.il' })).toBe('system');
+  });
+});
+
+describe('describeMailError', () => {
+  const err = (m: string) => new Error(m);
+
+  it('חוסר הרשאה', () => {
+    expect(describeMailError(err('permission_denied: Permission denied: app.open_url'), 'gmail')).toContain('אין הרשאה');
+  });
+
+  it('timeout של אוצריא בזמן שדיאלוג האישור פתוח', () => {
+    expect(describeMailError(err('error.timeout: Request timed out'), 'gmail')).toContain('חלון האישור');
+  });
+
+  it('דיאלוג אחר פתוח', () => {
+    expect(describeMailError(err('error.forbidden: A system dialog is already open'), 'gmail')).toContain('חלון אחר');
+  });
+
+  it('גרסת אוצריא ישנה מציעה את האפשרות השנייה', () => {
+    const msg = describeMailError(err('error.unknown_method: app.openUrl'), 'gmail');
+    expect(msg).toContain('אינה תומכת');
+    expect(msg).toContain('בתוכנת המייל של המחשב');
+  });
+
+  it('כשל בפתיחה מציע את האפשרות השנייה', () => {
+    expect(describeMailError(err('error.internal: failed to open URL'), 'gmail')).toContain('בתוכנת המייל של המחשב');
+    expect(describeMailError(err('error.internal: Failed to open email client: x'), 'system')).toContain('לא נמצאה במחשב תוכנת מייל');
+    expect(describeMailError(err('error.internal: Failed to open email client: x'), 'system')).toContain('ב-Gmail');
+  });
+
+  it('הודעה בעברית שאינה קוד אוצריא מוצגת כמו שהיא', () => {
+    expect(describeMailError(err('אוצריא לא אישרה את שליחת המייל.'), 'system')).toBe('אוצריא לא אישרה את שליחת המייל.');
+    expect(describeMailError(undefined, 'gmail')).toBe('שגיאה לא ידועה');
   });
 });

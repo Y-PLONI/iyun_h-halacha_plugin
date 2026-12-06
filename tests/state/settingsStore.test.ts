@@ -99,6 +99,39 @@ describe('loadSettings', () => {
   });
 });
 
+describe('loadSettings — אופן פתיחת המייל', () => {
+  it('ללא בחירה שמורה — mailClient נשאר ריק (ברירת המחדל נקבעת בדיאלוג)', async () => {
+    await saveToHost({ name: 'ראובן', senderEmail: 'r@walla.co.il' });
+    const mod = await freshSettings();
+    await mod.loadSettings();
+    expect(mod.settingsStore.get().settings.mailClient).toBeUndefined();
+  });
+
+  it('בחירה שמורה נטענת כמו שהיא', async () => {
+    await saveToHost({ mailClient: 'system' });
+    const mod = await freshSettings();
+    await mod.loadSettings();
+    expect(mod.settingsStore.get().settings.mailClient).toBe('system');
+  });
+
+  it('ערך לא מוכר נמחק', async () => {
+    await saveToHost({ mailClient: 'outlook' as never });
+    const mod = await freshSettings();
+    await mod.loadSettings();
+    expect('mailClient' in mod.settingsStore.get().settings).toBe(false);
+  });
+
+  it('שמירת הגדרה אחרת אינה קובעת mailClient', async () => {
+    vi.useFakeTimers();
+    const mod = await freshSettings();
+    await mod.loadSettings();
+    mod.updateSettings({ name: 'משה' });
+    await vi.advanceTimersByTimeAsync(400);
+    const saved = host.callsTo('storage.set').at(-1)!.payload.value as SettingsState;
+    expect(saved.mailClient).toBeUndefined();
+  });
+});
+
 describe('updateSettings / setBookId', () => {
   it('updateSettings מעדכן מיד ושומר לאחר השהייה', async () => {
     vi.useFakeTimers();

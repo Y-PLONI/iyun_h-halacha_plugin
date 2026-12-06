@@ -9,7 +9,8 @@ export const DEFAULT_SETTINGS: SettingsState = {
   kollel: '',
   senderEmail: '',
   recipientEmail: '8178002@gmail.com',
-  mailClient: 'gmail',
+  // mailClient אינו בברירות המחדל בכוונה: אחרת היה נשמר 'gmail' בכל שמירת הגדרות,
+  // גם אצל מי שעובד עם תוכנת מייל. ראו resolveMailClient.
   bookIds: {
     // שם הספר כפי שהוא מופיע בספריית אוצריא (עם פסיק) — חובה לדיוק בזיהוי.
     shulchanAruch: 'שולחן ערוך, אורח חיים',
@@ -72,6 +73,8 @@ export async function loadSettings(): Promise<void> {
     const fixed = LEGACY_BOOK_ID_FIXES[merged.bookIds[role]];
     if (fixed) merged.bookIds[role] = fixed;
   }
+  // ערך לא מוכר (קובץ הגדרות פגום) — כאילו לא נבחר
+  if (merged.mailClient !== 'gmail' && merged.mailClient !== 'system') delete merged.mailClient;
   // תיקון כתובת יעד מברירת מחדל ישנה
   const fixedRecipient = LEGACY_RECIPIENT_FIXES[merged.recipientEmail];
   if (fixedRecipient) merged.recipientEmail = fixedRecipient;

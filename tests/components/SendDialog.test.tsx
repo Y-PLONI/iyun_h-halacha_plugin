@@ -279,6 +279,29 @@ describe('SendDialog — אופן פתיחת המייל', () => {
     expect(settingsStore.get().settings.mailClient).toBe('system');
   });
 
+  it('משתמש קיים עם כתובת שאינה Gmail ממשיך בתוכנת המייל כברירת מחדל', async () => {
+    settingsStore.set((prev) => ({ settings: { ...prev.settings, senderEmail: 'r@walla.co.il' } }));
+    renderDialog();
+    expect(screen.getByRole('radio', { name: /בתוכנת המייל של המחשב/ })).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
+    await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
+    expect(host.callsTo('app.openUrl')).toHaveLength(0);
+  });
+
+  it('בחירה שמורה גוברת על כתובת המייל', () => {
+    settingsStore.set((prev) => ({ settings: { ...prev.settings, senderEmail: 'r@walla.co.il', mailClient: 'gmail' } }));
+    renderDialog();
+    expect(screen.getByRole('radio', { name: 'ב-Gmail (בדפדפן)' })).toBeChecked();
+  });
+
+  it('timeout של אוצריא מוצג בהסבר בעברית ולא בהודעה הגולמית', async () => {
+    host.fail('app.openUrl', 'error.timeout', 'Request timed out');
+    renderDialog();
+    fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('חלון האישור של אוצריא'));
+    expect(screen.getByRole('status')).not.toHaveTextContent('Request timed out');
+  });
+
   it('סירוב בדיאלוג האישור של אוצריא מוצג כביטול ולא כהצלחה', async () => {
     host.on('app.openUrl', () => false);
     renderDialog();

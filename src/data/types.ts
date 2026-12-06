@@ -191,8 +191,11 @@ export interface SettingsState {
   kollel: string;
   senderEmail: string;
   recipientEmail: string;
-  /** איפה לפתוח את המייל בשליחת תשובות: Gmail בדפדפן, או תוכנת המייל של המחשב (mailto) */
-  mailClient: 'gmail' | 'system';
+  /**
+   * איפה לפתוח את המייל בשליחת תשובות: Gmail בדפדפן, או תוכנת המייל של המחשב (mailto).
+   * נשמר רק אחרי שליחה. כל עוד אין ערך, ברירת המחדל נקבעת לפי senderEmail (resolveMailClient).
+   */
+  mailClient?: 'gmail' | 'system';
   bookIds: Record<SourceRole, string>;
   autosaveMs: number;
   /** מראה התוסף */

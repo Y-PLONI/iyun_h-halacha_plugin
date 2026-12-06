@@ -11,7 +11,7 @@ import { getAnswer, saveAnswersNow } from '../state/answersStore';
 import { exportIssueDocx } from '../export/docx';
 import { saveBlobAs, describeOutcome, type SaveOutcome } from '../export/saveFile';
 import { buildAnswerFormDocx, toGematria, type FormFieldValues } from '../export/formDocx';
-import { sendMail, type MailClient } from '../otzaria/mail';
+import { describeMailError, resolveMailClient, sendMail, type MailClient } from '../otzaria/mail';
 import { toast } from './Toast';
 import { Icon } from './Icon';
 import { useEscape } from './useEscape';
@@ -51,7 +51,7 @@ export function SendDialog({ week, exam, onClose }: Props) {
   const [payment, setPayment] = useState('');
   const [pilpula, setPilpula] = useState(false);
   const [answeredParsha, setAnsweredParsha] = useState(false);
-  const [mailClient, setMailClient] = useState<MailClient>(settings.mailClient ?? 'gmail');
+  const [mailClient, setMailClient] = useState<MailClient>(() => resolveMailClient(settings));
   const [weeks, setWeeks] = useState(String(completedWeeks || ''));
   const [allWeeksAnswered, setAllWeeksAnswered] = useState(false);
   const weeksValue = allWeeksAnswered ? String(issueWeeks.length) : weeks;
@@ -146,10 +146,7 @@ export function SendDialog({ week, exam, onClose }: Props) {
         mailOpened = await sendMail({ to: settings.recipientEmail, subject, body }, mailClient);
         if (!mailOpened) mailError = 'פתיחת המייל בוטלה.';
       } catch (e) {
-        const msg = e instanceof Error ? e.message : 'שגיאה לא ידועה';
-        mailError = /permission/i.test(msg)
-          ? 'לתוסף אין הרשאה לפתוח את המייל. יש לאשר את ההרשאה בהגדרות התוספים של אוצריא.'
-          : msg;
+        mailError = describeMailError(e, mailClient);
       }
 
       const outcomes = [answersOutcome, formOutcome].filter((o): o is SaveOutcome => !!o);
