@@ -5,6 +5,8 @@
 # בטוקנים ({{NAME}}, {{CODE}}, {{KOLLEL}}, {{ISSUE}}, {{PARSHIOT}}, {{PAYMENT}},
 # {{WEEKS}}, {{ANSWERED}}, {{PILPULA}}, {{ANSWER_TYPES}}), ושומר תבנית שבה word/document.xml מאוחסן
 # ללא דחיסה (store) — כך שבזמן ריצה אפשר להחליף טוקנים בלי לפענח deflate.
+# בנוסף הוא תוחם את חלק ד׳ (עיון הפרשה) בהערות PARSHA_SECTION_START/END, כדי שבזמן ריצה
+# אפשר יהיה להסיר אותו כשלא נענו תשובות לעיון הפרשה. המקור צריך להיות הטופס המלא (עם חלק ד׳).
 #
 # שימוש:
 #   python3 scripts/tokenize-form.py <מקור.docx> [יעד.docx]
@@ -65,6 +67,23 @@ def set_cell_token(tc, token):
     new_t.text = "{{" + token + "}}"
     return True
 
+def row_text(tr):
+    return "".join(t.text or "" for t in tr.iter(w("t")))
+
+def mark_parsha_section(root):
+    """תוחם את שורות חלק ד׳ בהערות XML (ראה applyParshaSection ב-src/export/formDocx.ts)."""
+    for tbl in root.iter(w("tbl")):
+        rows = tbl.findall(w("tr"))
+        start = next((i for i, tr in enumerate(rows) if "ד. עיון הפרשה" in row_text(tr)), None)
+        end = next((i for i, tr in enumerate(rows) if "ה. עיון ההלכה" in row_text(tr)), None)
+        if start is None or end is None or end <= start:
+            continue
+        rows[start].addprevious(etree.Comment("PARSHA_SECTION_START"))
+        rows[end].addprevious(etree.Comment("PARSHA_SECTION_END"))
+        print(f"  חלק ד׳ (עיון הפרשה): שורות {start}–{end - 1}")
+        return True
+    return False
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -104,6 +123,10 @@ def main():
             t.text = ""
         found.add("ANSWER_TYPES")
         print("  {{ANSWER_TYPES}}  <-  'עיון ההלכה בלבד'")
+
+    if not mark_parsha_section(root):
+        print("!!! לא נמצא חלק ד׳ (עיון הפרשה) בין 'ד. עיון הפרשה' ל-'ה. עיון ההלכה'")
+        sys.exit(1)
 
     missing = EXPECTED - found
     if missing:

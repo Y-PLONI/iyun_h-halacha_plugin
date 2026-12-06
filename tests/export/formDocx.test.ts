@@ -100,6 +100,15 @@ describe('buildAnswerFormDocx', () => {
     expect(parsha).toContain('ד. עיון הפרשה');
   });
 
+  it('סימוני הגבול של חלק ד׳ אינם נשארים בטופס', async () => {
+    for (const answeredParsha of [false, true]) {
+      const xml = await documentXml(buildAnswerFormDocx(values({ answeredParsha })));
+      expect(xml).not.toContain('PARSHA_SECTION');
+      // שאר הטופס (חלק ה׳) נשמר בשני המצבים
+      expect(xml).toContain('ה. עיון ההלכה');
+    }
+  });
+
   it('מסמן תמיד "נענו תשובות"', async () => {
     expect(await documentXml(buildAnswerFormDocx(values()))).toContain('☒');
   });
