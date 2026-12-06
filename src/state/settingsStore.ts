@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   kollel: '',
   senderEmail: '',
   recipientEmail: '8178002@gmail.com',
+  mailClient: 'gmail',
   bookIds: {
     // שם הספר כפי שהוא מופיע בספריית אוצריא (עם פסיק) — חובה לדיוק בזיהוי.
     shulchanAruch: 'שולחן ערוך, אורח חיים',

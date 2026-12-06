@@ -32,6 +32,18 @@ beforeEach(() => {
 const week = () => realWeek('issue-0240-w1');
 const exam = () => getExamMeta('issue-0240');
 
+/** פרטי המייל שנפתח ב-Gmail (ברירת המחדל) — מתוך הכתובת שנשלחה ל-app.openUrl. */
+function gmailCalls(): { to: string; subject: string; body: string }[] {
+  return host.callsTo('app.openUrl').map((c) => {
+    const url = new URL(String(c.payload.url));
+    return {
+      to: url.searchParams.get('to') ?? '',
+      subject: url.searchParams.get('su') ?? '',
+      body: url.searchParams.get('body') ?? '',
+    };
+  });
+}
+
 function renderDialog(onClose = vi.fn()) {
   const utils = render(
     <>
@@ -105,15 +117,15 @@ describe('SendDialog — שליחה', () => {
     expect(formDoc.text).toContain('ישראל ישראלי');
     expect(formDoc.text).not.toMatch(/\{\{[A-Z_]+\}\}/);
 
-    await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
+    await waitFor(() => expect(gmailCalls()).toHaveLength(1));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
   it('נושא המייל מציג גליון עברי, סוג תשובות, שם וקוד אישי', async () => {
     renderDialog();
     fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
-    await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
-    const { subject, to, body } = host.callsTo('feedback.sendEmail')[0].payload as Record<string, string>;
+    await waitFor(() => expect(gmailCalls()).toHaveLength(1));
+    const { subject, to, body } = gmailCalls()[0];
     expect(subject).toBe('תשובות לגליון ר"מ, עיון ההלכה בלבד, מאת ישראל ישראלי, קוד אישי: 777');
     expect(to).toBe(settingsStore.get().settings.recipientEmail);
     expect(body).toContain('לצירוף:');
@@ -145,8 +157,8 @@ describe('SendDialog — שליחה', () => {
     renderDialog();
     fireEvent.click(screen.getByRole('checkbox', { name: 'נענו גם תשובות לעיון הפרשה' }));
     fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
-    await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
-    const subject = String(host.callsTo('feedback.sendEmail')[0].payload.subject);
+    await waitFor(() => expect(gmailCalls()).toHaveLength(1));
+    const { subject } = gmailCalls()[0];
     expect(subject).toContain('עיון הפרשה ועיון ההלכה');
     await waitFor(() => expect(downloaded).toHaveLength(2));
     const formDoc = (await readZipFromBlob(downloaded[1].blob)).find((e) => e.name === 'word/document.xml')!;
@@ -207,12 +219,12 @@ describe('SendDialog — שליחה', () => {
     });
     renderDialog();
     fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
-    await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
+    await waitFor(() => expect(gmailCalls()).toHaveLength(1));
     expect(downloaded).toHaveLength(1);
   });
 
   it('כשל בפתיחת המייל מוצג יחד עם הקבצים שכבר נשמרו', async () => {
-    host.fail('feedback.sendEmail', 'error.permission_denied');
+    host.fail('app.openUrl', 'error.permission_denied');
     const { onClose } = renderDialog();
     fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('לא נפתח חלון מייל'));
@@ -225,8 +237,8 @@ describe('SendDialog — שליחה', () => {
   it('ללא גליון — נושא המייל אינו מכיל מספר גליון ריק', async () => {
     render(<SendDialog week={week()} exam={null} onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
-    await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
-    const subject = String(host.callsTo('feedback.sendEmail')[0].payload.subject);
+    await waitFor(() => expect(gmailCalls()).toHaveLength(1));
+    const { subject } = gmailCalls()[0];
     expect(subject.startsWith('תשובות, עיון ההלכה בלבד')).toBe(true);
   });
 
@@ -237,9 +249,48 @@ describe('SendDialog — שליחה', () => {
     });
     renderDialog();
     fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
-    await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
-    const body = String(host.callsTo('feedback.sendEmail')[0].payload.body);
+    await waitFor(() => expect(gmailCalls()).toHaveLength(1));
+    const { body } = gmailCalls()[0];
     expect(body).not.toContain('קובץ התשובות שירד');
+  });
+});
+
+describe('SendDialog — אופן פתיחת המייל', () => {
+  beforeEach(() => {
+    seedAnswer('issue-0240-w1', { answerHtml: '<p>תשובתי</p>', answerText: 'תשובתי', status: 'completed' });
+  });
+
+  it('ברירת המחדל: חלון כתיבה של Gmail, בלי חלון אישור לפני השמירה', async () => {
+    renderDialog();
+    expect(screen.getByRole('radio', { name: 'ב-Gmail (בדפדפן)' })).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
+    await waitFor(() => expect(gmailCalls()).toHaveLength(1));
+    expect(String(host.callsTo('app.openUrl')[0].payload.url)).toMatch(/^https:\/\/mail\.google\.com\/mail\/\?view=cm&/);
+    expect(host.callsTo('feedback.sendEmail')).toHaveLength(0);
+    expect(host.callsTo('ui.showConfirm')).toHaveLength(0);
+  });
+
+  it('בחירה בתוכנת המייל פותחת דרך feedback.sendEmail ונשמרת בהגדרות', async () => {
+    renderDialog();
+    fireEvent.click(screen.getByRole('radio', { name: /בתוכנת המייל של המחשב/ }));
+    fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
+    await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
+    expect(host.callsTo('app.openUrl')).toHaveLength(0);
+    expect(settingsStore.get().settings.mailClient).toBe('system');
+  });
+
+  it('סירוב בדיאלוג האישור של אוצריא מוצג כביטול ולא כהצלחה', async () => {
+    host.on('app.openUrl', () => false);
+    renderDialog();
+    fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('פתיחת המייל בוטלה'));
+  });
+
+  it('חוסר הרשאה מוצג בהסבר ברור', async () => {
+    host.fail('app.openUrl', 'permission_denied', 'Permission denied: app.open_url');
+    renderDialog();
+    fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('אין הרשאה לפתוח את המייל'));
   });
 });
 
@@ -265,7 +316,7 @@ describe('SendDialog — סגירה ונגישות', () => {
 
   it('בזמן שליחה הכפתורים מנוטרלים', async () => {
     let release: (v: unknown) => void = () => {};
-    host.on('feedback.sendEmail', () => {
+    host.on('app.openUrl', () => {
       // מעכב את השליחה כדי לבדוק את מצב "שולח…"
       return new Promise((resolve) => {
         release = resolve;
@@ -286,8 +337,8 @@ describe('SendDialog — שליחה ללא תשובות', () => {
 
     await waitFor(() => expect(downloaded).toHaveLength(1));
     expect(downloaded[0].name).toContain('טופס סימון תשובות');
-    await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
-    const { body } = host.callsTo('feedback.sendEmail')[0].payload as Record<string, string>;
+    await waitFor(() => expect(gmailCalls()).toHaveLength(1));
+    const { body } = gmailCalls()[0];
     expect(body).not.toContain('תשובות עיון ההלכה');
   });
 

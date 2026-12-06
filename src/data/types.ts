@@ -191,6 +191,8 @@ export interface SettingsState {
   kollel: string;
   senderEmail: string;
   recipientEmail: string;
+  /** איפה לפתוח את המייל בשליחת תשובות: Gmail בדפדפן, או תוכנת המייל של המחשב (mailto) */
+  mailClient: 'gmail' | 'system';
   bookIds: Record<SourceRole, string>;
   autosaveMs: number;
   /** מראה התוסף */
