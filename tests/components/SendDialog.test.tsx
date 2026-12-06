@@ -211,6 +211,25 @@ describe('SendDialog — שליחה', () => {
     expect(downloaded).toHaveLength(1);
   });
 
+  it('כשל בפתיחת המייל מוצג יחד עם הקבצים שכבר נשמרו', async () => {
+    host.fail('feedback.sendEmail', 'error.permission_denied');
+    const { onClose } = renderDialog();
+    fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('לא נפתח חלון מייל'));
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent('טופס סימון תשובות - גליון 240.docx');
+    expect(status).toHaveTextContent(settingsStore.get().settings.recipientEmail);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('ללא גליון — נושא המייל אינו מכיל מספר גליון ריק', async () => {
+    render(<SendDialog week={week()} exam={null} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /שלח/ }));
+    await waitFor(() => expect(host.callsTo('feedback.sendEmail')).toHaveLength(1));
+    const subject = String(host.callsTo('feedback.sendEmail')[0].payload.subject);
+    expect(subject.startsWith('תשובות, עיון ההלכה בלבד')).toBe(true);
+  });
+
   it('כשל בייצוא התשובות אינו מונע שליחה', async () => {
     const ooxml = await import('../../src/export/ooxml');
     vi.spyOn(ooxml, 'htmlToOoxml').mockImplementation(() => {
