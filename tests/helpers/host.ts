@@ -124,7 +124,6 @@ export function defaultHandlers(): Record<string, HandlerEntry> {
     'reader.openBookAtRef': () => true,
     'reader.openBook': () => true,
     'ui.showMessage': () => true,
-    'ui.showConfirm': () => ({ confirmed: true }),
     'ui.showError': () => true,
     'ui.showSuccess': () => true,
     'notifications.checkPermissions': () => ({ granted: true, initialized: true }),

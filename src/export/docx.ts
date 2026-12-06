@@ -36,18 +36,14 @@ export interface ExportIssueInput {
  * נכללים רק שבועות שנכתבה בהם תשובה — קובץ שנשלח באמצע הגליון לא יכיל שבועות ריקים.
  * זורק שגיאה אם אין אף תשובה כתובה בגליון.
  */
-export async function exportIssueDocx(
-  input: ExportIssueInput,
-  issueNumber: number,
-  confirmPotentialOverwrite = false,
-): Promise<SaveOutcome> {
+export async function exportIssueDocx(input: ExportIssueInput, issueNumber: number): Promise<SaveOutcome> {
   const { weeks, settings, issueTitle, hebrewMonth, dateLabel } = input;
   const answered = weeks.filter((w) => hasWrittenAnswer(w.weekId));
   if (answered.length === 0) throw new Error('אין תשובות כתובות בגליון זה');
   const html = buildIssueAnswersHtml(answered, { issueTitle, hebrewMonth, dateLabel, settings });
   const blob = buildAnswersDocx(html);
   const filename = `תשובות עיון ההלכה - גליון ${issueNumber} - כל השבועות.docx`;
-  return saveBlobAs(blob, filename, 'שמירת תשובות עיון ההלכה', confirmPotentialOverwrite);
+  return saveBlobAs(blob, filename, 'שמירת תשובות עיון ההלכה');
 }
 
 export type { SaveOutcome };
