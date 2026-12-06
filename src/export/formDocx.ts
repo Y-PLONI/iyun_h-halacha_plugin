@@ -1,7 +1,8 @@
 // מילוי "טופס סימון תשובות" (docx): מחליף טוקנים ב-word/document.xml ומחזיר Blob.
 //
-// שתי התבניות (answer-form.docx ו-answer-form-parsha.docx) מוטמעות כ-base64
-// (ראה docxBase64 ב-vite.config.ts). התבנית המורחבת כוללת את חלק ד׳ לעיון הפרשה.
+// התבנית (answer-form.docx) מוטמעת כ-base64 (ראה docxBase64 ב-vite.config.ts).
+// חלק ד׳ (עיון הפרשה) תחום בתבנית בין הערות XML (PARSHA_SECTION_START/END): כשלא נענו
+// תשובות לעיון הפרשה השורות שביניהן מוסרות, ובכל מקרה הסימונים עצמם מוסרים מהפלט.
 // בתבנית, ערכי הדוגמה הומרו מראש לטוקנים ({{NAME}} וכו') — ראה scripts/tokenize.
 // word/document.xml מאוחסן בתבנית ללא דחיסה (store), כך שבזמן ריצה אין צורך בפענוח
 // deflate: קוראים את הטקסט, מחליפים טוקנים, וכותבים מחדש. שאר חלקי ה-docx מועתקים
@@ -9,10 +10,11 @@
 
 import { escapeXml } from './ooxml';
 import templateB64 from './templates/answer-form.docx';
-import parshaTemplateB64 from './templates/answer-form-parsha.docx';
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const DOCUMENT_PART = 'word/document.xml';
+const PARSHA_START = '<!--PARSHA_SECTION_START-->';
+const PARSHA_END = '<!--PARSHA_SECTION_END-->';
 
 export interface FormFieldValues {
   name: string;
@@ -169,17 +171,26 @@ function fillTokens(xml: string, v: FormFieldValues): string {
   );
 }
 
+/** משאיר את חלק ד׳ (עיון הפרשה) או מסיר אותו, ומסיר את סימוני הגבול שלו. */
+function applyParshaSection(xml: string, include: boolean): string {
+  const start = xml.indexOf(PARSHA_START);
+  const end = xml.indexOf(PARSHA_END);
+  if (start < 0 || end < start) throw new Error('סימוני חלק עיון הפרשה לא נמצאו בתבנית');
+  const before = xml.slice(0, start);
+  const after = xml.slice(end + PARSHA_END.length);
+  return include ? before + xml.slice(start + PARSHA_START.length, end) + after : before + after;
+}
+
 /** ממלא את טופס סימון התשובות ומחזיר Blob של docx. */
 export function buildAnswerFormDocx(values: FormFieldValues): Blob {
-  const selectedTemplate = values.answeredParsha ? parshaTemplateB64 : templateB64;
-  const entries = readZip(base64ToBytes(selectedTemplate));
+  const entries = readZip(base64ToBytes(templateB64));
   const doc = entries.find((e) => e.name === DOCUMENT_PART);
   if (!doc) throw new Error(`${DOCUMENT_PART} לא נמצא בתבנית`);
   if (doc.method !== 0) {
     throw new Error('document.xml בתבנית אמור להיות מאוחסן ללא דחיסה (store)');
   }
   const xml = asciiDecoder.decode(doc.data);
-  const filled = new TextEncoder().encode(fillTokens(xml, values));
+  const filled = new TextEncoder().encode(fillTokens(applyParshaSection(xml, values.answeredParsha), values));
   doc.data = filled;
   doc.compSize = filled.length;
   doc.uncompSize = filled.length;
