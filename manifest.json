@@ -21,6 +21,7 @@
     "plugin.storage.write",
     "ui.feedback",
     "feedback.send_email",
+    "app.open_url",
     "fs.user_files.write",
     "notifications.send",
     "notifications.system",

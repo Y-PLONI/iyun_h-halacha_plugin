@@ -11,7 +11,7 @@ import { getAnswer, saveAnswersNow } from '../state/answersStore';
 import { exportIssueDocx } from '../export/docx';
 import { saveBlobAs, describeOutcome, type SaveOutcome } from '../export/saveFile';
 import { buildAnswerFormDocx, toGematria, type FormFieldValues } from '../export/formDocx';
-import { sendMail } from '../otzaria/mail';
+import { describeMailError, resolveMailClient, sendMail, type MailClient } from '../otzaria/mail';
 import { toast } from './Toast';
 import { Icon } from './Icon';
 import { useEscape } from './useEscape';
@@ -51,6 +51,7 @@ export function SendDialog({ week, exam, onClose }: Props) {
   const [payment, setPayment] = useState('');
   const [pilpula, setPilpula] = useState(false);
   const [answeredParsha, setAnsweredParsha] = useState(false);
+  const [mailClient, setMailClient] = useState<MailClient>(() => resolveMailClient(settings));
   const [weeks, setWeeks] = useState(String(completedWeeks || ''));
   const [allWeeksAnswered, setAllWeeksAnswered] = useState(false);
   const weeksValue = allWeeksAnswered ? String(issueWeeks.length) : weeks;
@@ -62,7 +63,7 @@ export function SendDialog({ week, exam, onClose }: Props) {
     setSending(true);
     try {
       // שמירת הערכים הקבועים בהגדרות (כולל נשמר; שם/קוד מתעדכנים אם נערכו)
-      updateSettings({ name: name.trim(), personalCode: code.trim(), kollel: kollel.trim() });
+      updateSettings({ name: name.trim(), personalCode: code.trim(), kollel: kollel.trim(), mailClient });
       // שמירה לאחסון ברקע — לא ממתינים לה כדי שדיאלוג שמירת הקובץ ייפתח סמוך ללחיצה
       void saveAnswersNow();
 
@@ -142,10 +143,10 @@ export function SendDialog({ week, exam, onClose }: Props) {
       let mailOpened = false;
       let mailError = '';
       try {
-        await sendMail({ to: settings.recipientEmail, subject, body });
-        mailOpened = true;
+        mailOpened = await sendMail({ to: settings.recipientEmail, subject, body }, mailClient);
+        if (!mailOpened) mailError = 'פתיחת המייל בוטלה.';
       } catch (e) {
-        mailError = e instanceof Error ? e.message : 'שגיאה לא ידועה';
+        mailError = describeMailError(e, mailClient);
       }
 
       const outcomes = [answersOutcome, formOutcome].filter((o): o is SaveOutcome => !!o);
@@ -184,7 +185,7 @@ export function SendDialog({ week, exam, onClose }: Props) {
         <p className="hint">
           הפרטים הידועים מולאו אוטומטית. השלם את החסר ולחץ "שלח" — קובץ התשובות (כל
           שבועות הגליון שנענו) וטופס סימון התשובות הממולא יישמרו (ייפתח דיאלוג "שמירה" לכל קובץ),
-          וייפתח חלון מייל לצירופם.
+          וייפתח חלון מייל לצירופם — ב-Gmail או בתוכנת המייל, לפי הבחירה למטה.
         </p>
 
         <div className="field">
@@ -211,24 +212,27 @@ export function SendDialog({ week, exam, onClose }: Props) {
         </div>
         <div className="field">
           <label htmlFor="send-weeks">מספר שבועות שנענו</label>
-          <input
-            id="send-weeks"
-            className="input"
-            type="number"
-            min={0}
-            value={weeksValue}
-            disabled={allWeeksAnswered}
-            onChange={(e) => setWeeks(e.target.value)}
-          />
+          {/* השדה והתיבה באותה שורה — שיהיה ברור שהתיבה ממלאת את מספר השבועות */}
+          <div className="weeks-row">
+            <input
+              id="send-weeks"
+              className="input"
+              type="number"
+              min={0}
+              value={weeksValue}
+              disabled={allWeeksAnswered}
+              onChange={(e) => setWeeks(e.target.value)}
+            />
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={allWeeksAnswered}
+                onChange={(e) => setAllWeeksAnswered(e.target.checked)}
+              />
+              <span>נענו תשובות בכל השבועות</span>
+            </label>
+          </div>
         </div>
-        <label className="check-row">
-          <input
-            type="checkbox"
-            checked={allWeeksAnswered}
-            onChange={(e) => setAllWeeksAnswered(e.target.checked)}
-          />
-          <span>נענו תשובות בכל השבועות</span>
-        </label>
         <label className="check-row">
           <input type="checkbox" checked={pilpula} onChange={(e) => setPilpula(e.target.checked)} />
           <span>נענו גם תשובות לפלפולא</span>
@@ -242,8 +246,30 @@ export function SendDialog({ week, exam, onClose }: Props) {
           <span>נענו גם תשובות לעיון הפרשה</span>
         </label>
         <p className="hint">
-          אם נענו תשובות לעיון הפרשה, יש למלא את פרטיהן בקובץ הוורד ולצרף למייל את קובץ התשובות שכתבת.
+          אם נענו תשובות גם לעיון הפרשה, יש למלא את פרטיהן בקובץ הוורד ולצרף למייל את קובץ התשובות שכתבת.
         </p>
+
+        <fieldset className="field mail-client">
+          <legend>פתיחת המייל</legend>
+          <label className="check-row">
+            <input
+              type="radio"
+              name="mail-client"
+              checked={mailClient === 'gmail'}
+              onChange={() => setMailClient('gmail')}
+            />
+            <span>ב-Gmail (בדפדפן)</span>
+          </label>
+          <label className="check-row">
+            <input
+              type="radio"
+              name="mail-client"
+              checked={mailClient === 'system'}
+              onChange={() => setMailClient('system')}
+            />
+            <span>בתוכנת המייל של המחשב (Outlook וכדומה)</span>
+          </label>
+        </fieldset>
 
         <p className="hint">
           גליון {exam?.issueNumber ?? ''} ({gematria}) · {parshiotCount} פרשיות · פרשת {week.parasha}

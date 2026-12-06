@@ -214,6 +214,10 @@ export function installMockOtzaria(): void {
       case 'feedback.sendEmail':
         console.info('[mock] sendEmail', payload);
         return ok(true) as OtzariaResponse<T>;
+      case 'app.openUrl':
+        // כמו אוצריא: פותח את הכתובת בדפדפן (בלי דיאלוג האישור)
+        window.open(String(payload?.url ?? ''), '_blank', 'noopener');
+        return ok(true) as OtzariaResponse<T>;
       case 'ui.showMessage':
       case 'ui.showSuccess':
       case 'ui.showError':
